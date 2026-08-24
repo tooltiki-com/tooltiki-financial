@@ -1,0 +1,51 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[semantic versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] — 2026-08-24
+
+First release.
+
+### Added
+
+- **Loans** — `payment`, `amortise`, `remainingBalance`, `totalInterest`,
+  `interestOnlyPayment`, `payoffPeriods`.
+  - `amortise` returns the schedule row by row with a running interest and
+    principal total, models an extra payment from any period, and reports what
+    that extra saved. Rows are rounded as they are written, the way a lender's
+    ledger does, so the schedule reconciles to the totals instead of drifting.
+    The final instalment clears the balance rather than being a full payment.
+  - `linearSchedule` models straight-line repayment — a Dutch *lineaire
+    hypotheek*, a German *Tilgungsdarlehen* — where the principal slice is
+    constant and the instalment falls.
+- **Rates** — `effectiveAnnualRate`, `nominalAnnualRate`,
+  `continuousEffectiveRate`, `rateFromPayment`, `apr`.
+  - `apr` measures the payment stream against the principal *minus* fees, which
+    is what separates an APR from an interest rate.
+  - `rateFromPayment` solves by bisection and returns `null` when no rate could
+    produce that payment.
+- **Cash flows** — `npv`, `irr`, `xnpv`, `xirr`, `paybackPeriod`,
+  `annuityPayment`. `irr` and `xirr` return `null` on a cash flow that never
+  changes sign rather than inventing a rate. `paybackPeriod` interpolates
+  within the period recovery happens in.
+- **Growth** — `compound` with contributions at either end of the period and
+  independent contribution and compounding frequencies, `futureValue`,
+  `presentValue`, `cagr`, `realRate` (Fisher, not subtraction), `ruleOf72`,
+  `yearsToDouble`.
+- **Tax** — `progressiveTax` with the per-band breakdown, `grossUp` as its
+  exact inverse, `cappedRate`, and `validateBrackets` to catch an unsorted
+  table, a gap, a missing top band, or a rate given as `20` instead of `0.2`.
+  No rates are bundled: brackets are data.
+- **Money** — `roundMoney` (half away from zero, immune to the binary-fraction
+  cases that defeat `Math.round`), `allocate` and `splitEvenly` (parts always
+  sum to the total), `toMinorUnits`, `fromMinorUnits`, `sumsTo`, `formatMoney`
+  through `Intl`.
+- **Inflation** — `adjustByIndex` from published index values, `inflationRate`,
+  `futurePrice`, `purchasingPower`, `yearsToHalveValue`.
+
+[Unreleased]: https://github.com/tooltiki-com/tooltiki-financial/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/tooltiki-com/tooltiki-financial/releases/tag/v0.1.0

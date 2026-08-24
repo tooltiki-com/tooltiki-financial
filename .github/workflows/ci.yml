@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest version package.json claims to support, through current.
+        node: ['18', '20', '22', '24']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm run test:fast
+
+  package:
+    name: Package contents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      # A published tarball missing a file is a mistake nobody notices until
+      # someone installs it.
+      - name: Show what would be published
+        run: npm pack --dry-run
+
+      - name: The package resolves in both module systems
+        run: |
+          npm pack --pack-destination /tmp
+          mkdir -p /tmp/consumer && cd /tmp/consumer
+          npm init -y > /dev/null
+          npm install /tmp/tooltiki-financial-*.tgz
+          node --input-type=module -e "
+            import { payment, irr, allocate } from 'tooltiki-financial';
+            if (Math.abs(payment({ principal: 200000, annualRate: 0.065, periods: 360 }) - 1264.14) > 0.01) process.exit(1);
+            if (allocate(100, [1, 1, 1]).reduce((a, b) => a + b, 0) !== 100) process.exit(1);
+            if (irr([100, 200]) !== null) process.exit(1);
+            console.log('ESM ok');
+          "
+          node -e "
+            const { payment, progressiveTax } = require('tooltiki-financial');
+            if (Math.abs(payment({ principal: 200000, annualRate: 0.065, periods: 360 }) - 1264.14) > 0.01) process.exit(1);
+            if (progressiveTax(50000, [{ upTo: 10000, rate: 0.1 }, { upTo: null, rate: 0.2 }]).tax !== 9000) process.exit(1);
+            console.log('CommonJS ok');
+          "

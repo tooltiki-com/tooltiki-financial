@@ -1,0 +1,62 @@
+name: Wrong number
+description: Something returns a figure that does not match a reference
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The most useful report is a wrong figure with a source that settles
+        what the right one is — Excel, a lender's published schedule, a
+        regulator's worked example, a textbook.
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: call
+    attributes:
+      label: The call
+      description: All the inputs, so it can be run as-is.
+      render: js
+      placeholder: |
+        payment({ principal: 250000, annualRate: 0.055, periods: 360 })
+    validations:
+      required: true
+
+  - type: input
+    id: got
+    attributes:
+      label: What came back
+      placeholder: "1419.47"
+    validations:
+      required: true
+
+  - type: input
+    id: expected
+    attributes:
+      label: What it should be
+      placeholder: "1419.47"
+    validations:
+      required: true
+
+  - type: textarea
+    id: source
+    attributes:
+      label: Where the right answer comes from
+      description: >
+        A link, a spreadsheet formula, a screenshot of a statement — whatever
+        settles it independently of this library.
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        **Before filing:** check whether the rate was passed as a percentage.
+        Every rate in this library is a decimal fraction — 6.5% is `0.065`, not
+        `6.5` — and that is by far the most common cause of a surprising number.

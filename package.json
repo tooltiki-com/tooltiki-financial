@@ -1,0 +1,77 @@
+{
+  "name": "tooltiki-financial",
+  "version": "0.1.0",
+  "description": "Zero-dependency financial maths for Node: amortisation schedules, APR, IRR and XIRR, compound growth, progressive tax, inflation, and money that splits without losing a cent.",
+  "keywords": [
+    "finance",
+    "financial",
+    "amortization",
+    "amortisation",
+    "loan",
+    "mortgage",
+    "interest",
+    "compound-interest",
+    "apr",
+    "apy",
+    "irr",
+    "xirr",
+    "npv",
+    "cashflow",
+    "annuity",
+    "tax",
+    "tax-brackets",
+    "inflation",
+    "money",
+    "currency",
+    "zero-dependency",
+    "typescript"
+  ],
+  "license": "MIT",
+  "author": "TecWeb B.V. (https://tooltiki.com)",
+  "homepage": "https://github.com/tooltiki-com/tooltiki-financial#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tooltiki-com/tooltiki-financial.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tooltiki-com/tooltiki-financial/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false,
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/esm/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/post-build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test",
+    "test:fast": "node --test",
+    "prepublishOnly": "npm run typecheck && npm run test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
