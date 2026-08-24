@@ -1,6 +1,6 @@
 {
   "name": "tooltiki-financial",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-dependency financial maths for Node: amortisation schedules, APR, IRR and XIRR, compound growth, progressive tax, inflation, and money that splits without losing a cent.",
   "keywords": [
     "finance",
@@ -28,7 +28,7 @@
   ],
   "license": "MIT",
   "author": "TecWeb B.V. (https://tooltiki.com)",
-  "homepage": "https://github.com/tooltiki-com/tooltiki-financial#readme",
+  "homepage": "https://tooltiki.com/en/open-source",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tooltiki-com/tooltiki-financial.git"
