@@ -10,6 +10,17 @@
 import { assertFinite, assertPositive, periodicRate, type LoanTerms } from './types.js';
 import { roundMoney } from './money.js';
 
+/**
+ * Round up to the currency unit, without letting a float that is a hair above
+ * an exact value push it to the next unit — 1419.4700000000003 must ceil to
+ * 1419.47, not 1419.48.
+ */
+function ceilMoney(value: number, decimals: number): number {
+    const factor = 10 ** decimals;
+    const scaled = Number((value * factor).toPrecision(15));
+    return Math.ceil(scaled) / factor;
+}
+
 function resolve(terms: LoanTerms): { principal: number; rate: number; periods: number; perYear: number } {
     assertPositive(terms.principal, 'principal');
     assertFinite(terms.annualRate, 'annualRate');
@@ -123,9 +134,17 @@ export function amortise(terms: LoanTerms, options: AmortisationOptions = {}): A
     const { extraPayment = 0, extraFrom = 1, decimals = 2 } = options;
     if (extraPayment < 0) throw new RangeError('extraPayment must not be negative');
 
-    const instalment = payment(terms);
+    const exact = payment(terms);
     const round = (value: number) => (decimals === null ? value : roundMoney(value, decimals));
     const cent = decimals === null ? 1e-9 : 0.5 * 10 ** -decimals;
+
+    // Charge the instalment rounded *up* to the currency unit, which is what a
+    // lender does and is not merely cosmetic. Rounded to nearest, a long loan
+    // at a high rate repays less than half a cent of principal in its early
+    // periods — that rounds to zero, the balance never moves, and the schedule
+    // runs to its cap having repaid nothing. Rounding up guarantees every
+    // period takes at least one unit off the debt.
+    const instalment = decimals === null ? exact : ceilMoney(exact, decimals);
 
     const rows: AmortisationRow[] = [];
     let balance = round(principal);
@@ -147,6 +166,17 @@ export function amortise(terms: LoanTerms, options: AmortisationOptions = {}): A
         cumulativeInterest = round(cumulativeInterest + interest);
         cumulativePrincipal = round(cumulativePrincipal + toPrincipal);
         rows.push({ period, payment: paid, interest, principal: toPrincipal, balance, cumulativeInterest, cumulativePrincipal });
+    }
+
+    // A schedule that does not end at zero is not a schedule. Rounding the
+    // instalment up should make this unreachable; if some combination of rate,
+    // term and precision still gets here, say so rather than hand back rows
+    // whose totals mean nothing.
+    if (balance > cent) {
+        throw new RangeError(
+            `This loan does not amortise at ${decimals} decimal places: ${round(balance)} would still be owed after ${rows.length} payments. ` +
+                'Check the rate and term, or pass { decimals: null } to keep full precision.',
+        );
     }
 
     const totalPaid = rows.reduce((sum, row) => sum + row.payment, 0);

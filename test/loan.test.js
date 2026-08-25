@@ -155,3 +155,48 @@ test('full precision is available when the rounding is someone else’s job', ()
     const exact = amortise({ principal: 1000, annualRate: 0.1, periods: 12 }, { decimals: null });
     assert.ok(Math.abs(exact.rows[0].interest - 1000 * (0.1 / 12)) < 1e-12);
 });
+
+test('a schedule always clears the balance, or refuses to pretend it did', () => {
+    // Regression. A 40-year loan of 1,000 at 30% repays 0.018 cents in its
+    // first period. Rounded to the nearest cent that is zero, so the balance
+    // never moved and amortise returned 481 rows that repaid nothing at all,
+    // with a totalInterest and totalPaid that meant nothing.
+    const stalling = { principal: 1000, annualRate: 0.3, periods: 480 };
+    const result = amortise(stalling);
+    assert.equal(result.rows.at(-1).balance, 0);
+    close(
+        result.rows.reduce((sum, row) => sum + row.principal, 0),
+        1000,
+        0.005,
+    );
+    // The instalment is rounded up to the cent, which is what a lender charges
+    // and what guarantees every period takes something off the debt.
+    assert.equal(result.payment, 25.01);
+    assert.ok(payment(stalling) < 25.01, 'the exact figure is below the charged one');
+});
+
+test('a loan that cannot be a cent-precision schedule is refused, not faked', () => {
+    // Here rounding the instalment up and rounding the interest land on the
+    // same cent, so no whole cent of principal is ever repaid. That schedule
+    // does not exist at this precision, and saying so beats inventing it.
+    const impossible = { principal: 355_203, annualRate: 0.26855268490899015, periods: 174, paymentsPerYear: 2 };
+    assert.throws(() => amortise(impossible), RangeError);
+    // Full precision has no such limit.
+    const exact = amortise(impossible, { decimals: null });
+    assert.equal(exact.rows.at(-1).balance, 0);
+});
+
+test('every plausible loan clears and reconciles', () => {
+    // Deterministic sweep across the shapes real products take.
+    for (const principal of [100, 7500, 250_000, 1_800_000]) {
+        for (const annualRate of [0.001, 0.035, 0.089, 0.245]) {
+            for (const [periods, paymentsPerYear] of [[12, 12], [60, 12], [360, 12], [520, 52], [30, 1]]) {
+                const terms = { principal, annualRate, periods, paymentsPerYear };
+                const result = amortise(terms);
+                assert.equal(result.rows.at(-1).balance, 0, JSON.stringify(terms));
+                close(result.rows.reduce((s, r) => s + r.principal, 0), principal, 0.005);
+                close(result.totalPaid, principal + result.totalInterest, 0.02);
+            }
+        }
+    }
+});

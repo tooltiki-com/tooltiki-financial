@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.2] — 2026-08-25
+
+A bug found by fuzzing the schedule invariant, which silently returned a
+schedule that repaid nothing. It now has a regression test.
+
+### Fixed
+
+- **`amortise` could return a schedule that never repaid the loan.** A long term
+  at a high rate repays a fraction of a cent of principal in its early periods;
+  rounded to the nearest cent that is zero, so the balance never moved and the
+  schedule ran to its cap having repaid nothing — with a `totalInterest` and
+  `totalPaid` that meant nothing. A 40-year loan of 1,000 at 30% hit it.
+  - The instalment is now rounded **up** to the currency unit, which is what a
+    lender charges and what guarantees every period takes something off the debt.
+  - Where even that cannot amortise the loan — the rounded interest and the
+    rounded-up instalment landing on the same unit — `amortise` now throws a
+    `RangeError` naming the balance left, instead of returning rows whose totals
+    are meaningless. `{ decimals: null }` has no such limit.
+  - Verified against 20,000 randomised loans across realistic rate, term and
+    frequency ranges: every one clears to zero and reconciles to the principal.
+
 ## [0.1.1] — 2026-08-25
 
 ### Changed
@@ -55,6 +76,7 @@ First release.
 - **Inflation** — `adjustByIndex` from published index values, `inflationRate`,
   `futurePrice`, `purchasingPower`, `yearsToHalveValue`.
 
-[Unreleased]: https://github.com/tooltiki-com/tooltiki-financial/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/tooltiki-com/tooltiki-financial/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/tooltiki-com/tooltiki-financial/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/tooltiki-com/tooltiki-financial/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/tooltiki-com/tooltiki-financial/releases/tag/v0.1.0
