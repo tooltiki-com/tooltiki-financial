@@ -1,6 +1,6 @@
 {
   "name": "tooltiki-financial",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Zero-dependency financial maths for Node: amortisation schedules, APR, IRR and XIRR, compound growth, progressive tax, inflation, and money that splits without losing a cent.",
   "keywords": [
     "finance",

@@ -115,6 +115,18 @@ linear.totalInterest;          // 206824.24 versus 261011.51 for the annuity
 That trade-off — more now, much less overall — is the thing worth being able to
 put in front of someone, and no other npm package will draw it for you.
 
+### How much a payment can carry
+
+`payment` run backwards — the arithmetic under every "how much can I borrow?"
+figure:
+
+```js
+principalFromPayment({ payment: 1500, annualRate: 0.055, periods: 360 });   // 264182.64
+```
+
+It answers what the payment supports, not what a lender will offer; income
+multiples and stress-test rates are policy, and no formula contains them.
+
 Interactive versions:
 [Mortgage calculator](https://tooltiki.com/en/mortgage-calculator) ·
 [Loan calculator](https://tooltiki.com/en/loan-calculator) ·
@@ -202,6 +214,36 @@ years is worth a full year of contributions.
 realRate(0.07, 0.03);     // 0.03883 — Fisher, not 0.04
 cagr(100, 337, 12);       // the steady rate that would have got there
 ```
+
+### Saving towards a number, and spending one down
+
+`compound` answers "what does this become?". People usually arrive with the
+question pointing the other way:
+
+```js
+import { requiredContribution, timeToTarget, drawdown, sustainableWithdrawal } from 'tooltiki-financial';
+
+requiredContribution({ target: 100_000, principal: 5000, annualRate: 0.05, years: 15 });
+// 334.59 a month — feed it back into compound() and it lands on 100,000.00
+
+timeToTarget({ target: 100_000, principal: 5000, contribution: 400, annualRate: 0.05 });
+// { periods: 160, years: 13.33 } — or null when the balance never gets there
+
+drawdown({ balance: 500_000, withdrawal: 2500, annualRate: 0.04 });
+// { perpetual: false, periods: 331, years: 27.58, totalWithdrawn: 825332.20, interestEarned: 325332.20 }
+
+drawdown({ balance: 500_000, withdrawal: 2500, annualRate: 0.04, inflation: 0.025 });
+// years: 19.33 — keeping the withdrawal's buying power costs eight years
+
+sustainableWithdrawal({ balance: 500_000, annualRate: 0.04, years: 30, inflation: 0.025 });
+// 1735.19 — the first withdrawal; each one after rises with inflation
+```
+
+`drawdown` reports `perpetual: true` when growth covers the withdrawal and goes
+on covering it as it rises, decided from the first period rather than by
+looping until patience runs out. None of this is a safe withdrawal rate: it is
+arithmetic on a fixed return, and sequence risk — what the 4% rule is actually
+about — is not in it.
 
 Interactive versions:
 [Compound interest calculator](https://tooltiki.com/en/compound-interest-calculator) ·

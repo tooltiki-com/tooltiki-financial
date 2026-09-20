@@ -53,6 +53,22 @@ export function payment(terms: LoanTerms): number {
 }
 
 /**
+ * The loan a given payment supports — `payment` run backwards, and the
+ * arithmetic underneath every "how much can I borrow?" figure.
+ *
+ *     P = PMT · (1 − (1 + r)^−n) / r
+ *
+ * It answers what the payment can carry, not what a lender will offer: that
+ * also depends on income multiples and stress-test rates no formula contains.
+ */
+export function principalFromPayment(input: Omit<LoanTerms, 'principal'> & { payment: number }): number {
+    assertPositive(input.payment, 'payment');
+    const { rate, periods } = resolve({ ...input, principal: 1 });
+    if (rate === 0) return input.payment * periods;
+    return (input.payment * (1 - (1 + rate) ** -periods)) / rate;
+}
+
+/**
  * What is still owed after `afterPeriods` payments, in closed form rather than
  * by walking the schedule.
  *

@@ -34,6 +34,7 @@ export {
     linearSchedule,
     payment,
     payoffPeriods,
+    principalFromPayment,
     remainingBalance,
     totalInterest,
 } from './loan.js';
@@ -59,6 +60,16 @@ export {
     yearsToDouble,
 } from './growth.js';
 export type { CompoundInput, CompoundResult, CompoundYear, FutureValueInput } from './growth.js';
+
+export { drawdown, requiredContribution, sustainableWithdrawal, timeToTarget } from './goal.js';
+export type {
+    DrawdownInput,
+    DrawdownResult,
+    RequiredContributionInput,
+    SustainableWithdrawalInput,
+    TimeToTarget,
+    TimeToTargetInput,
+} from './goal.js';
 
 export { annuityPayment, irr, npv, paybackPeriod, xirr, xnpv } from './cashflow.js';
 export type { DatedCashflow, IrrOptions, PaybackResult } from './cashflow.js';

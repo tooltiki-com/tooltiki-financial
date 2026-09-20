@@ -6,6 +6,32 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-09-20
+
+The questions that run the other way from `compound` and `payment`: not "what
+does this become?" but "what gets me there, and how long does it last?".
+
+### Added
+
+- **`requiredContribution`** — the regular contribution that reaches a target
+  balance in a given time. It uses the same period rate as `compound`, so the
+  answer fed back into `compound` lands on the target, not near it. Returns 0
+  when the principal gets there by growth alone.
+- **`timeToTarget`** — periods and years until a balance reaches a target, in
+  closed form. Returns `null` when it never does, including the case a loop
+  would spin on: a negative rate eroding the balance towards a ceiling below
+  the target.
+- **`drawdown`** — how long a pot lasts under regular withdrawals, level or
+  rising with inflation, with the final partial withdrawal counted and the
+  totals reconciling to the pot plus what it earned. A pot that outlives any
+  horizon is reported as `perpetual`, decided from the first period.
+- **`sustainableWithdrawal`** — the first withdrawal that empties a pot in
+  exactly a given time; the present value of a growing annuity, solved for the
+  payment.
+- **`principalFromPayment`** — the loan a payment supports; `payment` inverted.
+- All four savings functions were checked against `compound` and against each
+  other over 20,000 randomised inputs before release.
+
 ## [0.1.2] — 2026-08-25
 
 A bug found by fuzzing the schedule invariant, which silently returned a
@@ -76,7 +102,8 @@ First release.
 - **Inflation** — `adjustByIndex` from published index values, `inflationRate`,
   `futurePrice`, `purchasingPower`, `yearsToHalveValue`.
 
-[Unreleased]: https://github.com/tooltiki-com/tooltiki-financial/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/tooltiki-com/tooltiki-financial/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/tooltiki-com/tooltiki-financial/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/tooltiki-com/tooltiki-financial/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/tooltiki-com/tooltiki-financial/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/tooltiki-com/tooltiki-financial/releases/tag/v0.1.0
